@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>🌍 Country Game – 4 players</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #0d2c3b;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      margin: 0;
+    }
+    .game-container {
+      max-width: 780px;
+      width: 100%;
+      background: #f2f8fc;
+      border-radius: 48px 48px 32px 32px;
+      padding: 28px 22px 34px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.7), 0 8px 16px rgba(0,0,0,0.3);
+      transition: all 0.2s;
+    }
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f3343;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+    }
+    h1 small {
+      font-size: 0.9rem;
+      font-weight: 400;
+      background: #cde0eb;
+      padding: 2px 18px;
+      border-radius: 40px;
+      color: #124257;
+      margin-left: 4px;
+    }
+    .player-setup {
+      background: #dcebf5;
+      border-radius: 60px;
+      padding: 16px 20px;
+      margin: 12px 0 18px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 10px;
+      align-items: center;
+      border: 1px solid #b8d0dd;
+    }
+    .setup-label {
+      font-weight: 600;
+      color: #15455a;
+      margin-right: 4px;
+    }
+    .name-input-group {
+      display: flex;
+      flex: 2 1 200px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .name-input-group input {
+      flex: 1;
+      min-width: 100px;
+      padding: 10px 16px;
+      border-radius: 60px;
+      border: 2px solid #b2cddd;
+      font-size: 0.95rem;
+      background: #faffff;
+      outline: none;
+      transition: 0.1s;
+    }
+    .name-input-group input:focus {
+      border-color: #3f8db5;
+      box-shadow: 0 0 0 3px #b0d2e6;
+    }
+    .name-input-group input:disabled {
+      background: #e6f0f6;
+      color: #2b5b72;
+    }
+    .btn {
+      border: none;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 22px;
+      background: #e0eef7;
+      color: #143b4b;
+      box-shadow: 0 4px 0 #b2c9d8;
+      border: 1px solid #c2d8e5;
+      cursor: pointer;
+      transition: 0.08s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #9eb6c5;
+    }
+    .btn-primary {
+      background: #f3c26b;
+      border-color: #dba350;
+      box-shadow: 0 4px 0 #b8873a;
+      color: #1f3f2b;
+      font-weight: 700;
+    }
+    .btn-primary:disabled, .btn:disabled {
+      opacity: 0.5;
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #b8873a;
+      pointer-events: none;
+    }
+    .btn-out {
+      background: #e1d9d9;
+      border-color: #c7baba;
+      box-shadow: 0 4px 0 #b3a6a6;
+      color: #3b2e2e;
+    }
+    .btn-reset {
+      background: #b4d0dd;
+      border-color: #97b5c5;
+      box-shadow: 0 4px 0 #7899ab;
+      color: #11323f;
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .status-bar {
+      background: #dae9f2;
+      border-radius: 60px;
+      padding: 12px 18px;
+      margin: 6px 0 16px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid #b6cfdd;
+    }
+    .turn-indicator {
+      background: #1e4b62;
+      color: white;
+      padding: 6px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      box-shadow: 0 2px 0 #0d2c3b;
+      letter-spacing: 0.3px;
+    }
+    .round-badge {
+      background: #ffffffcc;
+      backdrop-filter: blur(2px);
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      color: #10323f;
+      border: 1px solid #b0cad9;
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0 16px 0;
+    }
+    .player-card {
+      background: white;
+      border-radius: 28px;
+      padding: 12px 4px 10px;
+      box-shadow: 0 6px 0 #bccfdb, 0 8px 16px rgba(0,0,0,0.06);
+      text-align: center;
+      border: 1px solid #d7e5ef;
+      transition: 0.12s;
+    }
+    .player-card.active {
+      background: #fff6da;
+      border: 2px solid #f3b33d;
+      box-shadow: 0 6px 0 #d49d3a, 0 8px 20px rgba(236, 184, 62, 0.25);
+      transform: scale(1.02);
+    }
+    .player-name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #1a3e50;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .player-score {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #0b2f40;
+      background: #e3eef6;
+      display: inline-block;
+      padding: 0 16px;
+      border-radius: 60px;
+      line-height: 1.4;
+      min-width: 50px;
+    }
+    .player-card.active .player-score {
+      background: #f7e3b0;
+      color: #1d3d26;
+    }
+    .input-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 8px;
+      background: white;
+      padding: 16px 18px;
+      border-radius: 60px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.02), 0 6px 12px rgba(0,0,0,0.04);
+      margin: 6px 0 10px 0;
+      align-items: center;
+      border: 1px solid #c6dbe8;
+    }
+    .input-area input {
+      flex: 2;
+      min-width: 140px;
+      padding: 14px 18px;
+      border: 2px solid #bed6e4;
+      border-radius: 60px;
+      font-size: 1rem;
+      background: #f6faff;
+      transition: 0.1s;
+      outline: none;
+    }
+    .input-area input:focus {
+      border-color: #3f8db5;
+      background: white;
+      box-shadow: 0 0 0 3px #b0d2e6;
+    }
+    .input-area input:disabled {
+      background: #e9f0f5;
+      color: #3d5b6b;
+      border-color: #bccfd9;
+    }
+    .btn-group {
+      display: flex;
+      flex: 1;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .message-box {
+      background: #e5f0f7;
+      border-radius: 60px;
+      padding: 14px 20px;
+      margin: 10px 0 4px 0;
+      font-weight: 500;
+      color: #004466;
+      border: 1px solid #c3d9e7;
+      text-align: center;
+      min-height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .winner-highlight {
+      background: #fedb7a;
+      border: 2px solid #b5822b;
+      font-weight: 700;
+      padding: 2px 18px;
+      border-radius: 40px;
+    }
+    .footer {
+      font-size: 0.8rem;
+      color: #3b6379;
+      margin-top: 16px;
+      text-align: center;
+    }
+    .setup-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+    @media (max-width: 600px) {
+      .game-container { padding: 20px 12px; }
+      .score-grid { gap: 6px; }
+      .player-score { font-size: 1.8rem; min-width: 36px; }
+      .input-area { flex-direction: column; }
+      .btn-group { width: 100%; }
+      .player-setup { flex-direction: column; align-items: stretch; }
+      .setup-btn-group { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="game-container" id="app">
+  <h1>
+    🌍 Country Game
+    <small>4 players · online</small>
+  </h1>
+
+  <!-- Player name setup (each player enters own name) -->
+  <div class="player-setup" id="setupArea">
+    <span class="setup-label">👤 Your name</span>
+    <div class="name-input-group">
+      <input type="text" id="playerNameInput" placeholder="e.g. Alice" maxlength="16" />
+      <button class="btn btn-primary" id="joinBtn">Join</button>
+    </div>
+    <div class="setup-btn-group">
+      <button class="btn" id="resetNamesBtn">🔄 Reset all</button>
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div class="status-bar">
+    <span class="turn-indicator" id="turnDisplay">—</span>
+    <span class="round-badge" id="roundDisplay">Round 0 / 15</span>
+  </div>
+
+  <!-- Score cards -->
+  <div class="score-grid" id="scoreGrid">
+    <div class="player-card" data-player="0"><div class="player-name" id="name0">⬜ Player 1</div><div class="player-score" id="score0">0</div></div>
+    <div class="player-card" data-player="1"><div class="player-name" id="name1">⬜ Player 2</div><div class="player-score" id="score1">0</div></div>
+    <div class="player-card" data-player="2"><div class="player-name" id="name2">⬜ Player 3</div><div class="player-score" id="score2">0</div></div>
+    <div class="player-card" data-player="3"><div class="player-name" id="name3">⬜ Player 4</div><div class="player-score" id="score3">0</div></div>
+  </div>
+
+  <!-- Action area -->
+  <div class="input-area">
+    <input type="text" id="countryInput" placeholder="Type a country..." autocomplete="off" disabled />
+    <div class="btn-group">
+      <button class="btn btn-primary" id="submitBtn" disabled>✔ Submit</button>
+      <button class="btn btn-out" id="optOutBtn" disabled>🚫 Opt out</button>
+    </div>
+  </div>
+
+  <!-- Messages & reset -->
+  <div class="message-box" id="messageBox">💡 Each player joins with a name. Then game starts.</div>
+  <button class="btn btn-reset" id="resetGameBtn">🔄 New game (keep names)</button>
+  <div class="footer">⏱️ >3s loses 1 point · others +1 · 15 rounds · speak your country!</div>
+</div>
+
+<script>
+  (function() {
+    // ---------- GAME STATE ----------
+    const players = [
+      { name: 'Player 1', score: 0 },
+      { name: 'Player 2', score: 0 },
+      { name: 'Player 3', score: 0 },
+      { name: 'Player 4', score: 0 }
+    ];
+    let calledCountries = [];            // lowercase
+    let currentPlayerIndex = 0;          // 0..3
+    let round = 0;                      // completed rounds
+    let gameActive = false;
+    let gameOver = false;
+    let turnActive = false;
+    let timerHandle = null;
+    let timeLeft = 10;
+    let pendingOptOut = false;
+
+    // Player join mapping: which index is the local player? (0..3)
+    let localPlayerIndex = null;         // null = not joined
+
+    // DOM
+    const turnDisplay = document.getElementById('turnDisplay');
+    const roundDisplay = document.getElementById('roundDisplay');
+    const messageBox = document.getElementById('messageBox');
+    const countryInput = document.getElementById('countryInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const optOutBtn = document.getElementById('optOutBtn');
+    const resetGameBtn = document.getElementById('resetGameBtn');
+    const resetNamesBtn = document.getElementById('resetNamesBtn');
+    const joinBtn = document.getElementById('joinBtn');
+    const playerNameInput = document.getElementById('playerNameInput');
+
+    const nameEls = [
+      document.getElementById('name0'),
+      document.getElementById('name1'),
+      document.getElementById('name2'),
+      document.getElementById('name3')
+    ];
+    const scoreEls = [
+      document.getElementById('score0'),
+      document.getElementById('score1'),
+      document.getElementById('score2'),
+      document.getElementById('score3')
+    ];
+    const playerCards = document.querySelectorAll('.player-card');
+
+    // ---------- UI UPDATES ----------
+    function updateScoreUI() {
+      for (let i = 0; i < 4; i++) {
+        scoreEls[i].textContent = players[i].score;
+      }
+    }
+
+    function updateNameUI() {
+      for (let i = 0; i < 4; i++) {
+        nameEls[i].textContent = players[i].name || `⬜ Player ${i+1}`;
+      }
+    }
+
+    function updateTurnUI() {
+      if (!gameActive || gameOver) {
+        turnDisplay.textContent = '⏸️ Waiting';
+      } else {
+        const p = players[currentPlayerIndex];
+        turnDisplay.textContent = `🎯 ${p.name}`;
+      }
+      playerCards.forEach((card, idx) => {
+        card.classList.toggle('active', gameActive && !gameOver && idx === currentPlayerIndex);
+      });
+    }
+
+    function updateRoundUI() {
+      roundDisplay.textContent = `Round ${Math.min(round, 15)} / 15`;
+      if (round >= 15) roundDisplay.textContent = `🏁 Final · 15 rounds`;
+    }
+
+    function setMessage(msg, isWinner = false) {
+      if (isWinner) {
+        messageBox.innerHTML = `🏆 ${msg}`;
+      } else {
+        messageBox.textContent = msg;
+      }
+    }
+
+    // enable/disable game controls based on local player's turn
+    function updateControls() {
+      const isMyTurn = (gameActive && !gameOver && turnActive && localPlayerIndex !== null && currentPlayerIndex === localPlayerIndex);
+      countryInput.disabled = !isMyTurn;
+      submitBtn.disabled = !isMyTurn;
+      optOutBtn.disabled = !isMyTurn;
+      if (isMyTurn) {
+        countryInput.focus();
+      } else {
+        countryInput.blur();
+      }
+    }
+
+    // ---------- TIMER ----------
+    function clearTimer() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+    }
+
+    function startTimer() {
+      clearTimer();
+      if (!gameActive || gameOver || !turnActive) return;
+      timeLeft = 10;
+      const p = players[currentPlayerIndex];
+      setMessage(`⏳ ${p.name}, you have ${timeLeft}s ...`);
+      timerHandle = setInterval(() => {
+        timeLeft -= 1;
+        if (timeLeft <= 0) {
+          clearTimer();
+          if (gameActive && !gameOver && turnActive) {
+            applyPenalty(currentPlayerIndex);
+            advanceTurn();
+          } else {
+            turnActive = false;
+          }
+        } else {
+          const p2 = players[currentPlayerIndex];
+          setMessage(`⏳ ${p2.name}, you have ${timeLeft}s ...`);
+        }
+      }, 1000);
+    }
+
+    // ---------- PENALTY & TURN ----------
+    function applyPenalty(playerIdx) {
+      if (!gameActive || gameOver) return;
+      players[playerIdx].score = Math.max(0, players[playerIdx].score - 1);
+      for (let i = 0; i < 4; i++) {
+        if (i !== playerIdx) players[i].score += 1;
+      }
+      updateScoreUI();
+      const name = players[playerIdx].name;
+      setMessage(`⏰ ${name} took >3s! -1 pt, others +1`);
+    }
+
+    function advanceTurn() {
+      if (!gameActive || gameOver) {
+        turnActive = false;
+        updateControls();
+        return;
+      }
+      let next = (currentPlayerIndex + 1) % 4;
+      if (next === 0) {
+        round += 1;
+        updateRoundUI();
+        if (round >= 15) {
+          clearTimer();
+          gameActive = false;
+          gameOver = true;
+          turnActive = false;
+          countryInput.disabled = true;
+          submitBtn.disabled = true;
+          optOutBtn.disabled = true;
+          declareWinner();
+          return;
+        }
+      }
+      currentPlayerIndex = next;
+      updateTurnUI();
+      turnActive = true;
+      pendingOptOut = false;
+      countryInput.value = '';
+      updateControls();
+      startTimer();
+    }
+
+    // ---------- DECLARE WINNER ----------
+    function declareWinner() {
+      gameActive = false;
+      gameOver = true;
+      turnActive = false;
+      clearTimer();
+      let maxScore = -Infinity;
+      let winners = [];
+      for (let i = 0; i < 4; i++) {
+        if (players[i].score > maxScore) { maxScore = players[i].score; winners = [i]; }
+        else if (players[i].score === maxScore) winners.push(i);
+      }
+      let winnerNames = winners.map(idx => players[idx].name).join(' & ');
+      setMessage(`🏁 Game over! Winner${winners.length>1?'s':''}: ${winnerNames} (${maxScore} pts)`, true);
+      countryInput.disabled = true;
+      submitBtn.disabled = true;
+      optOutBtn.disabled = true;
+      updateTurnUI();
+    }
+
+    // ---------- PROCESS COUNTRY / OPT OUT ----------
+    function processCountry(countryName, isOptOut = false) {
+      if (!gameActive || gameOver || !turnActive) return false;
+      if (localPlayerIndex === null || currentPlayerIndex !== localPlayerIndex) {
+        setMessage('⛔ It\'s not your turn.');
+        return false;
+      }
+      const trimmed = countryName.trim();
+      const pIdx = currentPlayerIndex;
+      const p = players[pIdx];
+
+      if (isOptOut) {
+        if (pendingOptOut) return false;
+        pendingOptOut = true;
+        players[pIdx].score = Math.max(0, players[pIdx].score - 1);
+        for (let i = 0; i < 4; i++) { if (i !== pIdx) players[i].score += 1; }
+        updateScoreUI();
+        setMessage(`🚫 ${p.name} opted out. -1 pt, others +1`);
+        clearTimer();
+        advanceTurn();
+        return true;
+      }
+
+      if (trimmed === '') {
+        setMessage(`✏️ Please enter a country name.`);
+        return false;
+      }
+      const lower = trimmed.toLowerCase();
+      if (calledCountries.includes(lower)) {
+        players[pIdx].score = Math.max(0, players[pIdx].score - 1);
+        for (let i = 0; i < 4; i++) { if (i !== pIdx) players[i].score += 1; }
+        updateScoreUI();
+        setMessage(`♻️ "${trimmed}" already called! ${p.name} -1, others +1`);
+        clearTimer();
+        advanceTurn();
+        return true;
+      }
+
+      // new country
+      calledCountries.push(lower);
+      setMessage(`✅ "${trimmed}" accepted. Next player.`);
+      clearTimer();
+      advanceTurn();
+      return true;
+    }
+
+    // ---------- RESET GAME (keep names) ----------
+    function resetGame() {
+      clearTimer();
+      for (let i = 0; i < 4; i++) players[i].score = 0;
+      calledCountries = [];
+      currentPlayerIndex = 0;
+      round = 0;
+      gameActive = true;
+      gameOver = false;
+      turnActive = true;
+      pendingOptOut = false;
+      updateScoreUI();
+      updateRoundUI();
+      updateTurnUI();
+      countryInput.value = '';
+      // if local player exists and is first? set controls
+      if (localPlayerIndex !== null && currentPlayerIndex === localPlayerIndex) {
+        setMessage(`🔄 New round! Your turn, ${players[localPlayerIndex].name}.`);
+      } else {
+        setMessage(`🔄 New game! Waiting for ${players[currentPlayerIndex].name}.`);
+      }
+      updateControls();
+      // start timer only if game active
+      if (gameActive && !gameOver) {
+        startTimer();
+      }
+    }
+
+    // ---------- JOIN / NAME MANAGEMENT ----------
+    function joinGame() {
+      const raw = playerNameInput.value.trim();
+      if (raw === '') { setMessage('✏️ Please enter a name first.'); return; }
+      // find first empty slot (name === 'Player X' or starts with '⬜')
+      let emptySlot = -1;
+      for (let i = 0; i < 4; i++) {
+        const n = players[i].name;
+        if (n === `Player ${i+1}` || n.startsWith('⬜')) {
+          emptySlot = i;
+          break;
+        }
+      }
+      if (emptySlot === -1) {
+        setMessage('❌ All 4 players already joined. Reset names if needed.');
+        return;
+      }
+      // assign name
+      players[emptySlot].name = raw;
+      localPlayerIndex = emptySlot;
+      updateNameUI();
+      playerNameInput.value = '';
+      setMessage(`✅ You joined as "${raw}" (Player ${emptySlot+1})`);
+
+      // check if all 4 players have real names (not default)
+      const allJoined = players.every((p, idx) => {
+        return p.name !== `Player ${idx+1}` && !p.name.startsWith('⬜');
+      });
+      if (allJoined && !gameActive) {
+        // start game automatically
+        resetGame();
+        setMessage('🎮 All players joined! Game started.');
+      } else {
+        // update controls
+        updateControls();
+        if (gameActive && !gameOver) {
+          // if game already running, just update turn controls
+          updateControls();
+        }
+      }
+      // disable join button? not necessary, but we can allow re-join? we prevent if all slots full.
+    }
+
+    function resetAllNames() {
+      clearTimer();
+      // reset names to default, scores to 0, reset game state
+      for (let i = 0; i < 4; i++) {
+        players[i].name = `Player ${i+1}`;
+        players[i].score = 0;
+      }
+      localPlayerIndex = null;
+      calledCountries = [];
+      currentPlayerIndex = 0;
+      round = 0;
+      gameActive = false;
+      gameOver = false;
+      turnActive = false;
+      updateNameUI();
+      updateScoreUI();
+      updateRoundUI();
+      updateTurnUI();
+      countryInput.disabled = true;
+      submitBtn.disabled = true;
+      optOutBtn.disabled = true;
+      countryInput.value = '';
+      setMessage('🔄 Names reset. Each player join with a name.');
+      clearTimer();
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    joinBtn.addEventListener('click', joinGame);
+    playerNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinGame(); });
+
+    resetNamesBtn.addEventListener('click', resetAllNames);
+
+    resetGameBtn.addEventListener('click', function() {
+      if (localPlayerIndex === null) {
+        setMessage('⚠️ Please join the game first (enter your name).');
+        return;
+      }
+      resetGame();
+    });
+
+    submitBtn.addEventListener('click', function() {
+      const val = countryInput.value;
+      processCountry(val, false);
+      if (gameActive && !gameOver && turnActive && localPlayerIndex !== null && currentPlayerIndex === localPlayerIndex) {
+        countryInput.value = '';
+      }
+    });
+
+    optOutBtn.addEventListener('click', function() {
+      if (!gameActive || gameOver || !turnActive) return;
+      if (localPlayerIndex === null || currentPlayerIndex !== localPlayerIndex) {
+        setMessage('⛔ It\'s not your turn.');
+        return;
+      }
+      processCountry('', true);
+    });
+
+    countryInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (submitBtn.disabled) return;
+        const val = countryInput.value;
+        processCountry(val, false);
+        if (gameActive && !gameOver && turnActive && localPlayerIndex !== null && currentPlayerIndex === localPlayerIndex) {
+          countryInput.value = '';
+        }
+      }
+    });
+
+    // ---------- INIT ----------
+    function init() {
+      resetAllNames();
+      // prefill with some example? no.
+    }
+    init();
+  })();
+</script>
+</body>
+</html>
